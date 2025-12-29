@@ -11,8 +11,7 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-
-  late Future <SuperheroResponse?>? _superheroInfo;
+  Future<SuperheroResponse?>? _superheroInfo; // Quita 'late' y hazla nullable
   Repository repository = Repository();
 
   @override
@@ -31,27 +30,54 @@ class _SearchScreenState extends State<SearchScreen> {
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (String text) {
-                  setState(() {
-                    _superheroInfo = repository.fetchSuperheroInfo(text);
-                  });
-
+                  if (text.isEmpty) {
+                    setState(() {
+                      _superheroInfo =
+                          null; // Limpiar cuando el campo está vacío
+                    });
+                  } else {
+                    setState(() {
+                      _superheroInfo = repository.fetchSuperheroInfo(text);
+                    });
+                  }
                 },
               ),
             ),
-            FutureBuilder(future: _superheroInfo, builder: (context, snapshot){
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return CircularProgressIndicator();
-              } else if (snapshot.hasError) {
-                return Text ('Error: ${snapshot.error}');
-              }else if (snapshot.hasData) {
-                return Text('${snapshot.data?.response}');
-              }else {
-                Text('No data found');
-              }
-            }
-            ),
+            // Widget para mostrar el estado
+            _buildContent(),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    // Si no hay búsqueda todavía
+    if (_superheroInfo == null) {
+      return Expanded(
+        child: Center(
+          child: Text(
+            'Type a hero name to search',
+            style: TextStyle(fontSize: 16.sp),
+          ),
+        ),
+      );
+    }
+
+    return Expanded(
+      child: FutureBuilder(
+        future: _superheroInfo,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          } else if (snapshot.hasData) {
+            return Center(child: Text('${snapshot.data?.response}'));
+          } else {
+            return Center(child: Text('No data found'));
+          }
+        },
       ),
     );
   }

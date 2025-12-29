@@ -7,7 +7,7 @@ class Repository {
   Future<SuperheroResponse?> fetchSuperheroInfo(String name) async {
     
     final response = await http.get(
-      Uri.parse('https://superheroapi.com/api/1234567890/search/$name'),
+      Uri.parse('https://superheroapi.com/api/500cf523d623f07e267bd517965a338a/search/$name'),
     );
 
     if (response.statusCode == 200) {
