@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:super_hero_app/screens/search_screen.dart';
 
 void main() {
@@ -10,6 +11,21 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(home: SearchScreen());
+    return ScreenUtilInit(
+      designSize: const Size(
+        375,
+        667,
+      ), // Tamaño de diseño base: iphone SE 3rd gen
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Super Hero App',
+          home: child,
+        );
+      },
+      child: const SearchScreen(),
+    );
   }
 }
