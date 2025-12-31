@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:super_hero_app/data/model/superhero_detail_response.dart';
 import 'package:super_hero_app/data/model/superhero_response.dart';
 import 'package:super_hero_app/data/repository.dart';
 
@@ -65,20 +66,38 @@ class _SearchScreenState extends State<SearchScreen> {
     }
 
     return Expanded(
-      child: FutureBuilder(
-        future: _superheroInfo,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          } else if (snapshot.hasData) {
-            return Center(child: Text('${snapshot.data?.response}'));
-          } else {
-            return Center(child: Text('No data found'));
-          }
-        },
-      ),
+      child: bodyList(),
     );
   }
+
+  FutureBuilder<SuperheroResponse?> bodyList() {
+    return FutureBuilder(
+      future: _superheroInfo,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError) {
+          return Center(child: Text('Error: ${snapshot.error}'));
+        } else if (snapshot.hasData) {
+          var superheroList = snapshot.data?.result;
+          return Center(child: Expanded(
+            child: ListView.builder(itemCount: superheroList?.length ?? 0, itemBuilder: (context, index){
+              if (superheroList != null) {
+                return itemSuperhero(superheroList[index]);
+              } else {
+                return Text('Error');
+              }
+            }),
+          )
+          );
+        } else {
+          return Center(child: Text('No data found'));
+        }
+      },
+    );
+  }
+
+  Column itemSuperhero(SuperheroDetailResponse item) => Column(
+
+  );
 }
