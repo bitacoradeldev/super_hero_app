@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart'; // Añade esta importación
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:super_hero_app/screens/search_screen.dart';
 
-void main() {
+void main() async {
+  // Inicializa los bindings de Flutter
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Opcional: Configura la orientación
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
   runApp(const MainApp());
 }
 

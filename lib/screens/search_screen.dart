@@ -11,9 +11,22 @@ class SearchScreen extends StatefulWidget {
   State<SearchScreen> createState() => _SearchScreenState();
 }
 
-class _SearchScreenState extends State<SearchScreen> {
+class _SearchScreenState extends State<SearchScreen>
+    with WidgetsBindingObserver {
   Future<SuperheroResponse?>? _superheroInfo; // Quita 'late' y hazla nullable
   Repository repository = Repository();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,9 +78,7 @@ class _SearchScreenState extends State<SearchScreen> {
       );
     }
 
-    return Expanded(
-      child: bodyList(),
-    );
+    return Expanded(child: bodyList());
   }
 
   FutureBuilder<SuperheroResponse?> bodyList() {
@@ -80,15 +91,19 @@ class _SearchScreenState extends State<SearchScreen> {
           return Center(child: Text('Error: ${snapshot.error}'));
         } else if (snapshot.hasData) {
           var superheroList = snapshot.data?.result;
-          return Center(child: Expanded(
-            child: ListView.builder(itemCount: superheroList?.length ?? 0, itemBuilder: (context, index){
-              if (superheroList != null) {
-                return itemSuperhero(superheroList[index]);
-              } else {
-                return Text('Error');
-              }
-            }),
-          )
+          return Center(
+            child: Expanded(
+              child: ListView.builder(
+                itemCount: superheroList?.length ?? 0,
+                itemBuilder: (context, index) {
+                  if (superheroList != null) {
+                    return itemSuperhero(superheroList[index]);
+                  } else {
+                    return Text('Error');
+                  }
+                },
+              ),
+            ),
           );
         } else {
           return Center(child: Text('No data found'));
@@ -97,7 +112,32 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Column itemSuperhero(SuperheroDetailResponse item) => Column(
-
+  Padding itemSuperhero(SuperheroDetailResponse item) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+    child: Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: Column(
+        children: [
+          Image.network(
+            'https://corsproxy.io/?${Uri.encodeComponent(item.url)}',
+            headers: {
+              'User-Agent':
+                  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+            },
+            errorBuilder: (context, error, stackTrace) {
+              print('Error cargando imagen: $error');
+              return Icon(Icons.person, size: 100.sp);
+            },
+            height: 100.h,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            alignment: Alignment(0, -0.5)),
+          SizedBox(height: 8),
+          Text(item.name),
+        ],
+      ),
+    ),
   );
 }
